@@ -53,6 +53,26 @@ The _UVAFME2015_specieslist.csv_ file contains the species-level parameters for 
 
 ### Climate Files
 
-The _UVAFME2015_climate.csv_ and _UVAFME2015_climate_stddev.csv_ files contain the average and standard deviations, respectively, of monthly minimum and maximum temperature and precipitation. These data are generally derived from at least 30 years of historical climate data and are used to generate monthly and daily weather within UVAFME.
+The _UVAFME2015_climate.csv_ and _UVAFME2015_climate_stddev.csv_ files contain the average and standard deviations, respectively, of monthly minimum and maximum temperature and precipitation for each site. These data are generally derived from at least 30 years of historical climate data and are used to generate monthly and daily weather within UVAFME.
+
+## Running UVAFME
+
+To run UVAFME interactively from the command line simply enter:
+`./UVAFME.exe file_list.txt`
+
+This will run the model at each site specified in the Sitelist file, in order. Once the model has finished running, the output files will be in the **output_data** directory. These output files will be rewritten every time the model is run, so be sure to save them elsewhere or with a different name (if desired) before re-running.
+
+As mentioned above, the independence of the UVAFME sites allows for batches of sites to be distributed across several nodes of a computing cluster. This can be done manually, using different file_list.txt files which point the model to different input/output directories. It can also be accomplished using a job manager such as SLURM. An example SLURM script which will submit one job is as follows:
 
 
+`#!/bin/bash`  
+`#`  
+`echo "#!/bin/bash" >> job_1.slurm`  
+`echo "#SBATCH --ntasks=1" >> job_1.slurm`  
+`echo "#SBATCH --time=10:00:00" >> job_1.slurm`  
+`echo "#SBATCH --output=job_1.out" >> job_1.slurm`  
+`echo "#SBATCH --error=job_1.err" >> job_1.slurm`  
+`echo "./UVAFME.exe file_list_1.txt" >> job_1.slurm`  
+`sbatch job_1.slurm`  
+
+This script can be modified by adding a loop which distributes several jobs (i.e. `job_$i.slurm`) with several different file lists (i.e. `file_list_$i.txt`), each with a separate set of input/output directories.
