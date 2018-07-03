@@ -1,0 +1,58 @@
+# How to Run UVAFME
+
+UVAFME is written in Fortran(90), and can be run on a Linux platform, and easily compiled on a Linux system with the ifort compiler. Each site simulated in UVAFME is independent from other sites. Thus, when simulating multiple sites, UVAFME runs them in succession. This setup means that UVAFME simulations may be run 'interactively' (i.e. from an active command line session), or distributed across several linux nodes via a job manager such as SLURM.
+
+## Files Needed for Running UVAFME
+
+In order to successfully run UVAFME, you must make sure all the necessary files are present in the correct directories and with the correct naming system. You must have these files/folders:
+
+1. _UVAFME.exe_ - this is the UVAFME executable file for the model
+2. _file_list.txt_ - this is a text file that tells the model where your input and output directories are
+2. **input_data** - this is the directory that contains all the input files
+3. **output_data** - this is the directory that will contain the output files
+
+These files and folders need not all be in the same directory, and need not be named as above, but you must be sure to specify where these folders are located in the file_list.txt file.
+
+### Input files needed
+
+For a basic run, you must have these files present in your input directory.
+
+1. _UVAFME2015_runtime.txt_
+2. _UVAFME2015_sitelist.csv_
+3. _UVAFME2015_site.csv_
+4. _UVAFME2015_rangelist.csv_
+5. _UVAFME2015_specieslist.csv_
+6. _UVAFME2015_climate.csv_
+7. _UVAFME2015_climate_stddev.csv_
+
+These files must have this exact naming convention or UVAFME will not recognize them and you will get an I/O runtime error.
+
+## Description of Input Files
+
+### Runtime File
+
+The _UVAFME2015_runtime.txt_ file sets up runtime parameters which are the same across all sites set up in the _UVAFME2015_sitelist.csv_ file. Such parameters include how many plots to simulate per site and their size, the number of years to run the simulations, as well as parameters for implementing climate change.
+
+### Sitelist File
+
+The _UVAFME2015_sitelist.csv_ file sets up the sites to be run in a simulation, as well as site-specific parameters such as fire probability and intensity, windthrow probability, and elevation of a site. While each of these parameters must also be present in the _UVAFME2015_site.csv_ file, the setup here allows for sites to be parameterized with 'base' conditions in the Site file, and run with different parameters in the Sitelist file. This setup also allows for the same site to be run multiple times with different parameter values (e.g. the same site run at different elevations). The Sitelist file must have the site IDs of each site to be run present in the **siteID** column, but all other columns may be left blank. Any parameter left blank in the Sitelist file will take the values present in the _UVAFME2015_site.csv_ file.
+
+### Site File
+
+The _UVAFME2015_site.csv_ file contains the site-specific parameters for each site, including latitude and longitude, topography, soil characteristics, disturbance probabilities, and values for modifying temperature and precipitation if the elevation of the site is changed (i.e. climatic lapse rates). As with all the files, the site ids in the **siteID** column must match the site ids in all other files.
+
+### Rangelist File
+
+The _UVAFME2015_rangelist.csv_ file determines which species are eligible for colonization and growth at each site. The column names are the species ids (8-character ids set up in the _UVAFME2015_specieslist.csv_ file), and the rows are each site. If a species is present at a site, the column/row will have a 1, and if the species is absent the column/row will have a 0.
+
+This is the only csv file where the column names are explicitly read by UVAFME and must match the species ids as set up in the Specieslist file. The order must also match the order of the Specieslist file.
+
+### Specieslist File
+
+The _UVAFME2015_specieslist.csv_ file contains the species-level parameters for each species to be simulated. These parameters include average maximum age, DBH, and height, tolerance levels to shade, drought, and nutrients, and seedling/seedbank parameters.
+
+### Climate Files
+
+The _UVAFME2015_climate.csv_ and _UVAFME2015_climate_stddev.csv_ files contain the average and standard deviations, respectively, of monthly minimum and maximum temperature and precipitation. These data are generally derived from at least 30 years of historical climate data and are used to generate monthly and daily weather within UVAFME.
+
+
